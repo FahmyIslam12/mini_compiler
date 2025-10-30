@@ -1,0 +1,175 @@
+Mini Compiler Starting...
+Keyword:                       int
+Identifier:                    x
+Punctuation:                   ;
+ST: insert x            (is_var=1, value=0)
+Keyword:                       int
+Identifier:                    y
+Punctuation:                   ;
+ST: insert y            (is_var=1, value=0)
+Identifier:                    y
+Relational/Assignment Operator: =
+Constant:                      5
+Punctuation:                   ;
+Identifier:                    x
+Relational/Assignment Operator: =
+Constant:                      3
+Arithmetic Operator:           *
+Constant:                      2
+Arithmetic Operator:           +
+Identifier:                    y
+Punctuation:                   ;
+Keyword:                       if
+Parenthesis:                   (
+Identifier:                    x
+Relational/Assignment Operator: >
+Constant:                      5
+Parenthesis:                   )
+Parenthesis:                   {
+Identifier:                    y
+Relational/Assignment Operator: =
+Identifier:                    y
+Arithmetic Operator:           +
+Constant:                      1
+Punctuation:                   ;
+Parenthesis:                   }
+Keyword:                       else
+Parenthesis:                   {
+Identifier:                    y
+Relational/Assignment Operator: =
+Identifier:                    y
+Arithmetic Operator:           -
+Constant:                      1
+Punctuation:                   ;
+Parenthesis:                   }
+Keyword:                       def
+Identifier:                    add
+ST: insert add          (is_var=0, value=0)
+Parenthesis:                   (
+Keyword:                       int
+Identifier:                    p
+ST: insert p            (is_var=1, value=0)
+Punctuation:                   ,
+Keyword:                       int
+Identifier:                    q
+ST: insert q            (is_var=1, value=0)
+Parenthesis:                   )
+Parenthesis:                   {
+Keyword:                       return
+Identifier:                    p
+Arithmetic Operator:           +
+Identifier:                    q
+Punctuation:                   ;
+Parenthesis:                   }
+Identifier:                    x
+Relational/Assignment Operator: =
+Identifier:                    add
+Parenthesis:                   (
+Identifier:                    y
+Punctuation:                   ,
+Constant:                      2
+Parenthesis:                   )
+Punctuation:                   ;
+
+=== SYMBOL TABLE ===
+x        (var=1, val=0)
+y        (var=1, val=0)
+add      (var=0, val=0)
+p        (var=1, val=0)
+q        (var=1, val=0)
+
+=== TAC (Clean) ===
+y = 5
+t0 = 3 * 2
+t1 = t0 + y
+x = t1
+t2 = x > 5
+ifFalse t2 goto L0
+t3 = y + 1
+y = t3
+goto L1
+L0:
+t4 = y - 1
+y = t4
+L1:
+add:
+t5 = p + q
+R0 = t5
+RET
+param y
+param 2
+t6 = call add, 2
+x = t6
+
+=== ASM (Register-3addr) ===
+MOV y, 5
+MUL t0, 3, 2
+ADD t1, t0, y
+MOV x, t1
+GT t2, x, 5
+JZ t2, L0
+ADD t3, y, 1
+MOV y, t3
+JMP L1
+L0:
+SUB t4, y, 1
+MOV y, t4
+L1:
+add:
+ADD t5, p, q
+MOV R0, t5
+RET
+PARAM y
+PARAM 2
+CALLR t6, add, 2
+MOV x, t6
+
+=== ASM (StackVM) ===
+LOADI 5
+STORE y
+LOADI 3
+LOADI 2
+MUL
+STORE t0
+LOAD t0
+LOAD y
+ADD
+STORE t1
+LOAD t1
+STORE x
+LOAD x
+LOADI 5
+GT
+STORE t2
+LOAD t2
+JZ L0
+LOAD y
+LOADI 1
+ADD
+STORE t3
+LOAD t3
+STORE y
+JMP L1
+LABEL L0
+LOAD y
+LOADI 1
+SUB
+STORE t4
+LOAD t4
+STORE y
+LABEL L1
+LABEL add
+LOAD p
+LOAD q
+ADD
+STORE t5
+LOAD t5
+STORE R0
+; unparsed RET
+PUSHARG y
+PUSHARG 2
+CALL add, 2
+MOVR t6, R0
+LOAD t6
+STORE x
+Compilation Finished.
